@@ -2,12 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import normalPortrait from '../assets/portrait/ammar-normal.jpeg';
 import labcoatPortrait from '../assets/portrait/ammar-labcoat.png';
 
+const FEATHER_PX = 40;
+
 function getResponsiveRadius() {
-  if (typeof window === 'undefined') return 135;
+  if (typeof window === 'undefined') return 130;
   const width = window.innerWidth;
-  if (width <= 640) return 125;
-  if (width < 1024) return 135;
-  return 135;
+  if (width <= 640) return 75;
+  if (width < 1024) return 100;
+  return 130;
 }
 
 export default function InteractivePortrait({
@@ -20,6 +22,7 @@ export default function InteractivePortrait({
 
   const stateRef = useRef({
     active: false,
+    activePointerId: null,
     targetX: 0,
     targetY: 0,
     currentX: 0,
@@ -28,11 +31,10 @@ export default function InteractivePortrait({
     maxRadius: getResponsiveRadius(),
     raf: 0,
     lastTime: 0,
-    reducedMotion: false,
-    touchActive: false
+    reducedMotion: false
   });
 
-  // Preload both portrait images to prevent reveal flicker
+  // Preload both portraits to eliminate flicker on first reveal
   useEffect(() => {
     let cancelled = false;
 
@@ -63,7 +65,7 @@ export default function InteractivePortrait({
     };
   }, []);
 
-  // Track responsive radius and prefers-reduced-motion cleanly
+  // Track responsive circle radius and prefers-reduced-motion
   useEffect(() => {
     const state = stateRef.current;
     const motionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');
@@ -101,7 +103,11 @@ export default function InteractivePortrait({
       return;
     }
 
-    const mask = `radial-gradient(circle ${radius.toFixed(1)}px at ${x.toFixed(1)}px ${y.toFixed(1)}px, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.98) 46%, rgba(0, 0, 0, 0.68) 72%, rgba(0, 0, 0, 0.22) 88%, rgba(0, 0, 0, 0) 100%)`;
+    const feather = Math.min(FEATHER_PX, radius * 0.65);
+    const inner = Math.max(0, radius - feather);
+    const mid = inner + feather * 0.5;
+    const mask = `radial-gradient(circle ${radius.toFixed(1)}px at ${x.toFixed(1)}px ${y.toFixed(1)}px, rgba(0, 0, 0, 1) 0px, rgba(0, 0, 0, 1) ${inner.toFixed(1)}px, rgba(0, 0, 0, 0.52) ${mid.toFixed(1)}px, rgba(0, 0, 0, 0) ${radius.toFixed(1)}px)`;
+
     overlay.style.opacity = '1';
     overlay.style.webkitMaskImage = mask;
     overlay.style.maskImage = mask;
@@ -124,8 +130,8 @@ export default function InteractivePortrait({
         state.currentY = state.targetY;
         state.currentRadius = targetRadius;
       } else {
-        const posEase = 1 - Math.exp(-dt / 0.045);
-        const radiusEase = 1 - Math.exp(-dt / (state.active ? 0.08 : 0.075));
+        const posEase = 1 - Math.exp(-dt / 0.028);
+        const radiusEase = 1 - Math.exp(-dt / (state.active ? 0.075 : 0.07));
         state.currentX += (state.targetX - state.currentX) * posEase;
         state.currentY += (state.targetY - state.currentY) * posEase;
         state.currentRadius += (targetRadius - state.currentRadius) * radiusEase;
@@ -171,18 +177,47 @@ export default function InteractivePortrait({
   const deactivate = () => {
     const state = stateRef.current;
     state.active = false;
+    state.activePointerId = null;
     wakeLoop();
   };
 
-  // Desktop mouse & stylus pointer handlers
   const handlePointerEnter = event => {
-    if (event.pointerType === 'touch' || stateRef.current.touchActive) return;
+    if (event.pointerType === 'touch') return;
+    updatePoint(event.clientX, event.clientY, true);
+  };
+
+  const handlePointerDown = event => {
+    const state = stateRef.current;
+    state.activePointerId = event.pointerId;
+    if (event.pointerType !== 'mouse') {
+      try {
+        event.currentTarget.setPointerCapture(event.pointerId);
+      } catch {
+        // Ignore if pointer capture is unavailable
+      }
+    }
     updatePoint(event.clientX, event.clientY, true);
   };
 
   const handlePointerMove = event => {
-    if (event.pointerType === 'touch' || stateRef.current.touchActive) return;
+    const state = stateRef.current;
+    if (event.pointerType === 'touch' && state.activePointerId !== event.pointerId) return;
     updatePoint(event.clientX, event.clientY, false);
+  };
+
+  const handlePointerUp = event => {
+    const state = stateRef.current;
+    if (event.pointerType === 'mouse') return;
+    if (state.activePointerId === event.pointerId) {
+      try {
+        if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+          event.currentTarget.releasePointerCapture(event.pointerId);
+        }
+      } catch {
+        // Ignore release errors
+      }
+      deactivate();
+    }
   };
 
   const handlePointerLeave = event => {
@@ -190,23 +225,11 @@ export default function InteractivePortrait({
     deactivate();
   };
 
-  // Mobile & tablet touch handlers
-  const handleTouchStart = event => {
-    const touch = event.touches[0];
-    if (!touch) return;
-    stateRef.current.touchActive = true;
-    updatePoint(touch.clientX, touch.clientY, true);
-  };
-
-  const handleTouchMove = event => {
-    const touch = event.touches[0];
-    if (!touch) return;
-    updatePoint(touch.clientX, touch.clientY, false);
-  };
-
-  const handleTouchEnd = () => {
-    stateRef.current.touchActive = false;
-    deactivate();
+  const handlePointerCancel = event => {
+    const state = stateRef.current;
+    if (state.activePointerId === event.pointerId || event.pointerType !== 'touch') {
+      deactivate();
+    }
   };
 
   return (
@@ -214,9 +237,11 @@ export default function InteractivePortrait({
       ref={containerRef}
       className={`interactive-portrait${className ? ` ${className}` : ''}`}
       onPointerEnter={handlePointerEnter}
+      onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
       onPointerLeave={handlePointerLeave}
-      onPointerCancel={handlePointerLeave}
+      onPointerCancel={handlePointerCancel}
     >
       <div className="interactive-portrait__layer interactive-portrait__layer--base">
         <img
@@ -243,14 +268,6 @@ export default function InteractivePortrait({
           fetchPriority="high"
         />
       </div>
-      <div
-        className="interactive-portrait__dress-zone"
-        aria-hidden="true"
-        onTouchStart={handleTouchStart}
-        onTouchMove={handleTouchMove}
-        onTouchEnd={handleTouchEnd}
-        onTouchCancel={handleTouchEnd}
-      />
     </div>
   );
 }
