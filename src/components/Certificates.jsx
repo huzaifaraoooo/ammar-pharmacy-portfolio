@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { Award, Calendar, ChevronLeft, ChevronRight, Expand, FileCheck2, X } from 'lucide-react';
-import { certificatesData, personalInfo } from '../data/portfolioData';
+import { Building2, Calendar, ChevronLeft, ChevronRight, Expand, X } from 'lucide-react';
+import { certificatesData } from '../data/portfolioData';
 import FadeContent from './reactbits/FadeContent';
 import AnimatedContent from './reactbits/AnimatedContent';
 import TechHeading from './TechText/TechHeading';
@@ -116,7 +116,7 @@ export default function Certificates() {
               className="section-title"
             />
             <p className="section-lead">
-              Academic seminars, industrial exposure, personal milestones, and campus event recognition. Select any card to preview details in the lightbox viewer.
+              Academic seminars, industrial exposure, personal milestones, and campus event recognition. Select any certificate to view the full-size document in the lightbox viewer.
             </p>
           </div>
         </FadeContent>
@@ -125,40 +125,40 @@ export default function Certificates() {
           className="cert-grid"
           distance={24}
           duration={0.7}
-          stagger={0.07}
+          stagger={0.06}
         >
           {certificatesData.map((cert, index) => (
             <button
               key={cert.id}
               type="button"
-              className={`cert-card${index === certificatesData.length - 1 ? ' cert-card--wide' : ''}`}
+              className="cert-card"
               onClick={() => setActiveIndex(index)}
-              aria-label={`Preview certificate details: ${cert.title}`}
+              aria-label={`View certificate: ${cert.title}`}
             >
-              <div className={`cert-card__preview cert-card__preview--${cert.accent}`}>
-                <span className="cert-card__frame-lines" aria-hidden="true" />
+              <div className="cert-card__preview">
+                <img
+                  src={cert.image}
+                  alt={cert.title}
+                  loading="lazy"
+                  decoding="async"
+                  className="cert-card__img"
+                />
                 <div className="cert-card__preview-top">
                   <span className="cert-card__category">{cert.category}</span>
                   <span className="cert-card__zoom" aria-hidden="true">
-                    <Expand size={15} />
+                    <Expand size={14} />
                   </span>
-                </div>
-
-                <div className="cert-card__emblem">
-                  <span className="cert-card__emblem-circle" aria-hidden="true">
-                    <FileCheck2 size={22} />
-                  </span>
-                  <span className="cert-card__placeholder-tag">Certificate Preview Placeholder</span>
                 </div>
               </div>
 
               <div className="cert-card__body">
                 <span className="cert-card__type">{cert.type}</span>
                 <h3 className="cert-card__title">{cert.title}</h3>
+                {cert.issuer ? <p className="cert-card__issuer">{cert.issuer}</p> : null}
                 <div className="cert-card__footer">
-                  <span>{cert.date ?? 'Documented Milestone'}</span>
+                  <span>{cert.date ?? 'Verified Certificate'}</span>
                   <span className="cert-card__view-cta">
-                    View
+                    Preview
                     <ChevronRight size={14} aria-hidden="true" />
                   </span>
                 </div>
@@ -196,27 +196,31 @@ export default function Certificates() {
 
             <div className="cert-dialog__content">
               <div className="cert-dialog__stage">
-                <span className="cert-dialog__stage-frame" aria-hidden="true" />
-                <span className="cert-dialog__stage-icon" aria-hidden="true">
-                  <Award size={30} />
-                </span>
-                <span className="cert-dialog__stage-recipient">
-                  {personalInfo.fullName} · {activeCert.category}
-                </span>
-                <div className="cert-dialog__stage-name">{activeCert.title}</div>
-                <p className="cert-dialog__stage-note">{activeCert.placeholderNote}</p>
+                <img
+                  src={activeCert.image}
+                  alt={activeCert.title}
+                  className="cert-dialog__img"
+                />
               </div>
 
               <div className="cert-dialog__meta">
-                <p style={{ color: 'var(--color-text)', fontSize: '0.94rem', flex: '1 1 260px' }}>
-                  {activeCert.description}
-                </p>
-                {activeCert.date ? (
-                  <span className="education-card__period">
-                    <Calendar size={14} aria-hidden="true" />
-                    {activeCert.date}
-                  </span>
+                {activeCert.description ? (
+                  <p className="cert-dialog__desc">{activeCert.description}</p>
                 ) : null}
+                <div className="cert-dialog__badges">
+                  {activeCert.issuer ? (
+                    <span className="cert-dialog__badge">
+                      <Building2 size={14} aria-hidden="true" />
+                      {activeCert.issuer}
+                    </span>
+                  ) : null}
+                  {activeCert.date ? (
+                    <span className="education-card__period">
+                      <Calendar size={14} aria-hidden="true" />
+                      {activeCert.date}
+                    </span>
+                  ) : null}
+                </div>
               </div>
             </div>
 

@@ -233,79 +233,136 @@ export const leadershipData = [
   }
 ];
 
-export const certificatesData = [
-  {
+const certificateImageModules = import.meta.glob(
+  '../assets/certificates/*.{png,jpg,jpeg,webp,avif,PNG,JPG,JPEG,WEBP,AVIF}',
+  { eager: true, import: 'default' }
+);
+
+const CERTIFICATE_METADATA = {
+  'WhatsApp Image 2026-12-17 at 11.09.28 PM.jpeg': {
     id: 'hifz-ul-quran',
+    order: 1,
     title: 'Hifz-ul-Quran',
     type: 'Certificate of Completion',
-    date: null,
+    issuer: 'Wifaq ul Madaris Al-Arabia, Pakistan',
+    date: '21 April 2019',
     category: 'Milestone',
-    accent: 'emerald',
-    description: 'Certificate of Completion for Hifz-ul-Quran.',
-    placeholderNote: 'Placeholder preview — official certificate scan will be displayed here once supplied.'
+    description:
+      'Certificate of Completion for Hifz-ul-Quran issued by Wifaq ul Madaris Al-Arabia, Pakistan.'
   },
-  {
-    id: 'nsda-2023',
-    title: 'National Symposium on Diabetes Awareness (NSDA-2023)',
-    type: 'Participation / Appreciation',
-    date: '2023',
-    category: 'Symposium',
-    accent: 'blue',
-    description: 'Participation/Appreciation certificate for the National Symposium on Diabetes Awareness (NSDA-2023).',
-    placeholderNote: 'Placeholder preview — official certificate scan will be displayed here once supplied.'
-  },
-  {
-    id: 'glitz-pharma',
-    title: 'Glitz Pharma Industrial Visit',
-    type: 'Industrial Exposure',
-    date: '23 November 2023',
-    category: 'Industrial Visit',
-    accent: 'navy',
-    description: 'Academic industrial visit to Glitz Pharma on 23 November 2023.',
-    placeholderNote: 'Placeholder preview — official certificate scan will be displayed here once supplied.'
-  },
-  {
-    id: 'bmdc-sports-gala-2026',
-    title: 'BMDC Students Week & Sports Gala 2026',
-    type: 'Certificate of Appreciation',
-    date: '2026',
-    category: 'College Event',
-    accent: 'emerald',
-    description: 'Certificate of Appreciation awarded in connection with BMDC Students Week & Sports Gala 2026.',
-    placeholderNote: 'Placeholder preview — official certificate scan will be displayed here once supplied.'
-  },
-  {
-    id: 'bcp-sports-fest',
-    title: 'BCP Sports Fest',
-    type: 'Certificate of Appreciation',
-    date: null,
-    category: 'Sports Recognition',
-    accent: 'blue',
-    description: 'Certificate of Appreciation from BCP Sports Fest.',
-    placeholderNote: 'Placeholder preview — official certificate scan will be displayed here once supplied.'
-  },
-  {
-    id: 'bcp-sports-organization',
-    title: 'Sports Event Organization, Bahawalpur College of Pharmacy',
-    type: 'Certificate of Appreciation',
-    date: null,
-    category: 'Event Organization',
-    accent: 'navy',
-    description: 'Certificate of Appreciation for Sports Event Organization at Bahawalpur College of Pharmacy.',
-    placeholderNote: 'Placeholder preview — official certificate scan will be displayed here once supplied.'
-  },
-  {
+  'WhatsApp Image 2026-12-17 at 11.09.30 PM (1).jpeg': {
     id: 'forensic-drug-control-seminar',
-    title: 'Seminar on the Evolving Role of Pharmacists in Forensic Sciences and Drug Control',
-    type: 'Seminar Recognition',
+    order: 2,
+    title: 'The Evolving Role of Pharmacists in Forensic Sciences and Drugs Control',
+    type: 'Certificate of Participation',
+    issuer: 'Bahawalpur College of Pharmacy (BCP), BMDC Complex',
     date: '28 November 2025',
     category: 'Academic Seminar',
-    accent: 'emerald',
     description:
-      'Seminar on the Evolving Role of Pharmacists in Forensic Sciences and Drug Control — 28 November 2025.',
-    placeholderNote: 'Placeholder preview — official certificate scan will be displayed here once supplied.'
+      'Certificate of Participation in the seminar "The Evolving Role of Pharmacists in Forensic Sciences and Drugs Control: Challenges and Opportunities in Pakistan".'
+  },
+  'WhatsApp Image 2026-12-17 at 11.09.29 PM (3).jpeg': {
+    id: 'pharmacy-residency-seminar-2025',
+    order: 3,
+    title: 'The Pharmacy Residency Programmes in Pakistan',
+    type: 'Organizing Committee · Participation',
+    issuer: 'Bahawalpur College of Pharmacy (BCP), BMDC',
+    date: '23 April 2025',
+    category: 'Academic Seminar',
+    description:
+      'Certificate of Participation as Member, Organizing Committee in the seminar "Linking Academic Knowledge to Practical Experience: The Pharmacy Residency Programmes in Pakistan".'
+  },
+  'WhatsApp Image 2026-12-17 at 11.09.29 PM (2).jpeg': {
+    id: 'nsda-2023',
+    order: 4,
+    title: 'National Symposium on Diabetes Awareness (NSDA-2023)',
+    type: 'Certificate of Appreciation',
+    issuer: 'IUB Healthcare Society & Bahawalpur College of Pharmacy',
+    date: '14 November 2023',
+    category: 'Symposium',
+    description:
+      'Certificate of Appreciation as Participant at the National Symposium on Diabetes Awareness (NSDA-2023) — "Managing Diabetes: A Global Perspective".'
+  },
+  'WhatsApp Image 2026-12-17 at 11.09.28 PM (1).jpeg': {
+    id: 'glitz-pharma',
+    order: 5,
+    title: 'Glitz Pharma Industrial Visit',
+    type: 'Certificate of Participation',
+    issuer: 'Glitz Pharma Pakistan',
+    date: '23 November 2023',
+    category: 'Industrial Visit',
+    description:
+      'Certificate of Participation for the academic industrial visit to Glitz Pharma Pakistan.'
+  },
+  'WhatsApp Image 2026-12-17 at 11.09.30 PM.jpeg': {
+    id: 'bcp-sports-fest-2024',
+    order: 6,
+    title: 'BCP Sports Fest 2024',
+    type: 'Certificate of Appreciation',
+    issuer: 'Bahawalpur College of Pharmacy (BCP)',
+    date: '2–6 December 2024',
+    category: 'Event Organization',
+    description:
+      'Certificate of Appreciation awarded for organizing the BCP Sports Fest 2024 at Bahawalpur College of Pharmacy.'
+  },
+  'WhatsApp Image 2026-12-17 at 11.09.29 PM.jpeg': {
+    id: 'bmdc-sports-gala-2026',
+    order: 7,
+    title: 'BMDC Students Week & Sports Gala 2026',
+    type: 'Certificate of Appreciation',
+    issuer: 'Bahawalpur Medical & Dental College Complex',
+    date: '28–30 April 2026',
+    category: 'College Event',
+    description:
+      'Certificate of Appreciation for valued contribution as Active Participant in "BMDC Students Week & Sports Gala 2026 — One Team, One Dream".'
+  },
+  'WhatsApp Image 2026-12-17 at 11.09.29 PM (1).jpeg': {
+    id: 'bmdc-sports-gala-2026-participant',
+    order: 8,
+    title: 'BMDC Students Week & Sports Gala 2026 (Active Participant)',
+    type: 'Certificate of Appreciation',
+    issuer: 'Bahawalpur Medical & Dental College Complex',
+    date: 'April 2026',
+    category: 'Sports & Events',
+    description:
+      'Certificate of Appreciation awarded as Active Participant in "BMDC Students Week & Sports Gala 2026".'
   }
-];
+};
+
+function formatFallbackTitle(fileName, index) {
+  const base = fileName.replace(/\.[^.]+$/, '').trim();
+  if (!base || /^whatsapp image/i.test(base) || /^img[_-]?\d+/i.test(base)) {
+    return `Certificate ${index + 1}`;
+  }
+  return base.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ');
+}
+
+export const certificatesData = Object.entries(certificateImageModules)
+  .filter(([, imageUrl]) => typeof imageUrl === 'string' && imageUrl.length > 0)
+  .map(([modulePath, imageUrl], index) => {
+    const fileName = modulePath.split('/').pop() || '';
+    const meta = CERTIFICATE_METADATA[fileName];
+    if (meta) {
+      return {
+        ...meta,
+        image: imageUrl,
+        fileName
+      };
+    }
+    return {
+      id: `certificate-${index + 1}`,
+      order: 100 + index,
+      title: formatFallbackTitle(fileName, index),
+      type: 'Certificate',
+      issuer: null,
+      date: null,
+      category: 'Recognition',
+      description: null,
+      image: imageUrl,
+      fileName
+    };
+  })
+  .sort((a, b) => a.order - b.order);
 
 export const sportsAchievements = [
   {
