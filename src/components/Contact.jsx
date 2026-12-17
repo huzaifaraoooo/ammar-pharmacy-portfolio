@@ -10,8 +10,7 @@ const INITIAL_VALUES = {
   name: '',
   email: '',
   subject: '',
-  message: '',
-  _honey: ''
+  message: ''
 };
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -105,14 +104,6 @@ export default function Contact() {
       return;
     }
 
-    // Silent honeypot check for automated spam bots
-    if (values._honey.trim() !== '') {
-      setStatus('success');
-      setStatusMessage(`Your message has been sent to ${personalInfo.email}.`);
-      setValues(INITIAL_VALUES);
-      return;
-    }
-
     const draft = buildFallbackDraft(values);
     setFallbackDraft(draft);
     setCopied(false);
@@ -122,6 +113,7 @@ export default function Contact() {
     try {
       const response = await fetch(FORMSUBMIT_ENDPOINT, {
         method: 'POST',
+        referrerPolicy: 'origin',
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json'
@@ -132,17 +124,15 @@ export default function Contact() {
           subject: values.subject.trim(),
           message: values.message.trim(),
           _subject: `Portfolio Message: ${values.subject.trim()}`,
-          _replyto: values.email.trim(),
           _template: 'table',
-          _captcha: 'false',
-          _honey: values._honey
+          _captcha: 'false'
         })
       });
 
       const data = await response.json().catch(() => ({}));
       const rawMsg = typeof data?.message === 'string' ? data.message : '';
       const isSuccess = response.ok && (data?.success === true || data?.success === 'true');
-      const needsActivation = /activat/i.test(rawMsg);
+      const needsActivation = /activat|confirm|verify/i.test(rawMsg);
 
       if (isSuccess) {
         setStatus('success');
@@ -300,17 +290,6 @@ export default function Contact() {
                 onSubmit={handleSubmit}
                 noValidate
               >
-                <input
-                  type="text"
-                  name="_honey"
-                  value={values._honey}
-                  onChange={handleChange}
-                  tabIndex={-1}
-                  autoComplete="off"
-                  aria-hidden="true"
-                  className="visually-hidden"
-                />
-
                 <div className="form-field">
                   <label htmlFor="contact-name" className="form-label">
                     Name <span className="form-label__req" aria-hidden="true">*</span>
