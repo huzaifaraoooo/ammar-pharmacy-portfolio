@@ -3,6 +3,7 @@ import { personalInterests, sportsAchievements } from '../data/portfolioData';
 import FadeContent from './reactbits/FadeContent';
 import AnimatedContent from './reactbits/AnimatedContent';
 import SpotlightCard from './reactbits/SpotlightCard';
+import TechHeading from './TechText/TechHeading';
 
 const SPORTS_ICONS = {
   Flame,
@@ -24,9 +25,15 @@ export default function Sports() {
               <span className="section-eyebrow__dot" aria-hidden="true" />
               BEYOND ACADEMICS
             </div>
-            <h2 id="sports-heading" className="section-title">
-              Sports &amp; Personal Interests
-            </h2>
+            <TechHeading
+              as="h2"
+              id="sports-heading"
+              text="Sports & Personal Interests"
+              fontSize={44}
+              compactFontSize={36}
+              align="left"
+              className="section-title"
+            />
             <p className="section-lead">
               Athletics and team sports cultivate discipline, endurance, and collaborative spirit that carry directly into professional life.
             </p>

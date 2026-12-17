@@ -2,6 +2,7 @@ import { ClipboardList, Compass, FileSpreadsheet, FlaskConical, LineChart } from
 import { researchData } from '../data/portfolioData';
 import FadeContent from './reactbits/FadeContent';
 import AnimatedContent from './reactbits/AnimatedContent';
+import TechHeading from './TechText/TechHeading';
 import { ResearchMolecularBackdrop } from './MedicalIllustrations';
 
 const RESEARCH_ICONS = {
@@ -21,9 +22,15 @@ export default function Research() {
               <span className="section-eyebrow__dot" aria-hidden="true" />
               {researchData.eyebrow}
             </div>
-            <h2 id="research-heading" className="section-title">
-              {researchData.sectionTitle}
-            </h2>
+            <TechHeading
+              as="h2"
+              id="research-heading"
+              text={researchData.sectionTitle}
+              fontSize={44}
+              compactFontSize={36}
+              align="left"
+              className="section-title"
+            />
           </div>
         </FadeContent>
 
@@ -37,7 +44,17 @@ export default function Research() {
                   <FlaskConical size={14} aria-hidden="true" />
                   {researchData.instrumentBadge}
                 </div>
-                <h3 className="research-feature__title">{researchData.title}</h3>
+                <TechHeading
+                  as="h3"
+                  text={researchData.title}
+                  lines={['Perceived Stress Among', 'Pharmacy Students']}
+                  fontSize={34}
+                  compactFontSize={28}
+                  lineHeightRatio={1.32}
+                  reach={105}
+                  align="left"
+                  className="research-feature__title"
+                />
                 <p className="research-feature__desc">{researchData.description}</p>
                 <div className="research-feature__scope">
                   <FileSpreadsheet size={18} aria-hidden="true" style={{ color: '#FF9233', flexShrink: 0 }} />

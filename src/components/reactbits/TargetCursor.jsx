@@ -285,11 +285,28 @@ const TargetCursor = ({
       return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
     };
 
+    const isOverTechHeading = (x, y, element) => {
+      if (element instanceof Element && element.closest('.tech-heading, .tech-text')) return true;
+      const hit = document.elementFromPoint(x, y);
+      return Boolean(hit && hit.closest('.tech-heading, .tech-text'));
+    };
+
     const onPointerMove = event => {
       if (event.pointerType && event.pointerType !== 'mouse') return;
       pointer.x = event.clientX;
       pointer.y = event.clientY;
-      const inside = insideScope(pointer.x, pointer.y, event.target);
+      const overHeading = isOverTechHeading(pointer.x, pointer.y, event.target);
+      const inside = !overHeading && insideScope(pointer.x, pointer.y, event.target);
+      if (overHeading) {
+        pointer.inside = false;
+        pointer.pressed = false;
+        presence.x = 0;
+        presence.v = 0;
+        root.style.opacity = '0';
+        lockOn(null);
+        hideCursor();
+        return;
+      }
       if (inside !== pointer.inside) {
         pointer.inside = inside;
         hideCursor();
@@ -300,6 +317,7 @@ const TargetCursor = ({
 
     const onPointerDown = event => {
       if (event.pointerType && event.pointerType !== 'mouse') return;
+      if (isOverTechHeading(event.clientX, event.clientY, event.target)) return;
       pointer.pressed = true;
       wake();
     };
@@ -318,6 +336,14 @@ const TargetCursor = ({
     };
 
     const onScroll = () => {
+      const overHeading = isOverTechHeading(pointer.x, pointer.y, null);
+      if (overHeading && pointer.inside) {
+        pointer.inside = false;
+        lockOn(null);
+        hideCursor();
+        wake();
+        return;
+      }
       if (!pointer.inside) return;
       lockOn(findTarget(pointer.x, pointer.y));
       wake();

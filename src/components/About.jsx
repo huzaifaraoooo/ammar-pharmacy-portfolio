@@ -3,6 +3,7 @@ import { aboutData, personalInfo } from '../data/portfolioData';
 import FadeContent from './reactbits/FadeContent';
 import AnimatedContent from './reactbits/AnimatedContent';
 import SpotlightCard from './reactbits/SpotlightCard';
+import TechHeading from './TechText/TechHeading';
 
 const PILLAR_ICONS = {
   ShieldCheck,
@@ -20,9 +21,15 @@ export default function About() {
               <span className="section-eyebrow__dot" aria-hidden="true" />
               {aboutData.eyebrow}
             </div>
-            <h2 id="about-heading" className="section-title">
-              {aboutData.heading}
-            </h2>
+            <TechHeading
+              as="h2"
+              id="about-heading"
+              text={aboutData.heading}
+              fontSize={44}
+              compactFontSize={36}
+              align="left"
+              className="section-title"
+            />
           </div>
         </FadeContent>
 

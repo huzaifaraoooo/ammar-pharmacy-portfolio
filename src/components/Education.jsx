@@ -6,6 +6,7 @@ import { educationData } from '../data/portfolioData';
 import FadeContent from './reactbits/FadeContent';
 import AnimatedContent from './reactbits/AnimatedContent';
 import SpotlightCard from './reactbits/SpotlightCard';
+import TechHeading from './TechText/TechHeading';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -53,9 +54,15 @@ export default function Education() {
               <span className="section-eyebrow__dot" aria-hidden="true" />
               EDUCATION
             </div>
-            <h2 id="education-heading" className="section-title">
-              Academic Foundation
-            </h2>
+            <TechHeading
+              as="h2"
+              id="education-heading"
+              text="Academic Foundation"
+              fontSize={44}
+              compactFontSize={36}
+              align="center"
+              className="section-title"
+            />
             <p className="section-lead">
               A focused scientific and pharmaceutical education culminating in the Doctor of Pharmacy (Pharm-D) program.
             </p>

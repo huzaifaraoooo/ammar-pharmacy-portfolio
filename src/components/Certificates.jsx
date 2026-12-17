@@ -3,6 +3,7 @@ import { Award, Calendar, ChevronLeft, ChevronRight, Expand, FileCheck2, X } fro
 import { certificatesData, personalInfo } from '../data/portfolioData';
 import FadeContent from './reactbits/FadeContent';
 import AnimatedContent from './reactbits/AnimatedContent';
+import TechHeading from './TechText/TechHeading';
 
 export default function Certificates() {
   const [activeIndex, setActiveIndex] = useState(null);
@@ -105,9 +106,15 @@ export default function Certificates() {
               <span className="section-eyebrow__dot" aria-hidden="true" />
               CERTIFICATES &amp; RECOGNITION
             </div>
-            <h2 id="certificates-heading" className="section-title">
-              Certificates &amp; Recognition
-            </h2>
+            <TechHeading
+              as="h2"
+              id="certificates-heading"
+              text="Certificates & Recognition"
+              fontSize={44}
+              compactFontSize={36}
+              align="left"
+              className="section-title"
+            />
             <p className="section-lead">
               Academic seminars, industrial exposure, personal milestones, and campus event recognition. Select any card to preview details in the lightbox viewer.
             </p>

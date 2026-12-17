@@ -934,13 +934,49 @@ function SplashCursor({
       wake();
     };
 
+    let pausedOnHeading = false;
+
+    const isOverTechHeading = target =>
+      target instanceof Element && Boolean(target.closest('.tech-heading, .tech-text'));
+
+    const setHeadingPause = paused => {
+      if (paused === pausedOnHeading) return;
+      pausedOnHeading = paused;
+      if (paused) {
+        rootRef.current?.setAttribute('data-paused', 'true');
+        pointers.forEach(pointer => {
+          pointer.ready = false;
+          pointer.moved = false;
+        });
+        bursts.length = 0;
+      } else {
+        rootRef.current?.removeAttribute('data-paused');
+      }
+    };
+
     const onPointerMove = event => {
-      if (event.pointerType !== 'touch') track(`p${event.pointerId}`, event.clientX, event.clientY);
+      if (event.pointerType === 'touch') return;
+      if (isOverTechHeading(event.target)) {
+        setHeadingPause(true);
+        return;
+      }
+      setHeadingPause(false);
+      track(`p${event.pointerId}`, event.clientX, event.clientY);
     };
     const onPointerDown = event => {
-      if (event.pointerType !== 'touch') press(event.clientX, event.clientY);
+      if (event.pointerType === 'touch') return;
+      if (isOverTechHeading(event.target)) {
+        setHeadingPause(true);
+        return;
+      }
+      press(event.clientX, event.clientY);
     };
     const onTouchStart = event => {
+      if (isOverTechHeading(event.target)) {
+        setHeadingPause(true);
+        return;
+      }
+      setHeadingPause(false);
       Array.from(event.changedTouches).forEach(touch => {
         pointers.delete(`t${touch.identifier}`);
         track(`t${touch.identifier}`, touch.clientX, touch.clientY);
@@ -948,12 +984,15 @@ function SplashCursor({
       });
     };
     const onTouchMove = event => {
+      if (pausedOnHeading || isOverTechHeading(event.target)) return;
       Array.from(event.changedTouches).forEach(touch => track(`t${touch.identifier}`, touch.clientX, touch.clientY));
     };
     const onTouchEnd = event => {
       Array.from(event.changedTouches).forEach(touch => pointers.delete(`t${touch.identifier}`));
+      if (event.touches.length === 0) setHeadingPause(false);
     };
     const onLeave = () => {
+      setHeadingPause(false);
       pointers.forEach(pointer => {
         pointer.ready = false;
       });
@@ -979,6 +1018,7 @@ function SplashCursor({
     const dispose = () => {
       if (disposed) return;
       disposed = true;
+      rootRef.current?.removeAttribute('data-paused');
       cancelAnimationFrame(raf);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerdown', onPointerDown);

@@ -1,11 +1,11 @@
 import { motion } from 'framer-motion';
 import { ArrowDown, ArrowRight, GraduationCap, Mail, Pill, ShieldCheck } from 'lucide-react';
 import { personalInfo } from '../data/portfolioData';
-import BlurText from './reactbits/BlurText';
 import ShinyText from './reactbits/ShinyText';
 import Magnet from './reactbits/Magnet';
 import Aurora from './reactbits/Aurora';
 import InteractivePortrait from './InteractivePortrait';
+import TechHeading from './TechText/TechHeading';
 import { MoleculeIllustration } from './MedicalIllustrations';
 
 const staggerItem = delay => ({
@@ -61,18 +61,19 @@ export default function Hero() {
             />
           </motion.div>
 
-          <BlurText
-            as="h1"
-            text={personalInfo.heroHeading}
-            animateBy="words"
-            direction="bottom"
-            trigger="load"
-            delay={70}
-            stepDuration={0.28}
-            blur={6}
-            distance={20}
-            className="hero__heading"
-          />
+          <motion.div {...staggerItem(0.1)}>
+            <TechHeading
+              as="h1"
+              text={personalInfo.heroHeading}
+              lines={["Hi, I'm Hafiz", 'Ammar Akbar.']}
+              fontSize={54}
+              compactFontSize={44}
+              lineHeightRatio={1.26}
+              reach={125}
+              align="left"
+              className="hero__heading"
+            />
+          </motion.div>
 
           <motion.p className="hero__supporting" {...staggerItem(0.2)}>
             {personalInfo.heroSupporting}

@@ -3,6 +3,7 @@ import { leadershipData } from '../data/portfolioData';
 import FadeContent from './reactbits/FadeContent';
 import AnimatedContent from './reactbits/AnimatedContent';
 import SpotlightCard from './reactbits/SpotlightCard';
+import TechHeading from './TechText/TechHeading';
 
 const LEADERSHIP_ICONS = {
   Users,
@@ -20,9 +21,17 @@ export default function Leadership() {
               <span className="section-eyebrow__dot" aria-hidden="true" />
               LEADERSHIP &amp; EXPERIENCE
             </div>
-            <h2 id="experience-heading" className="section-title">
-              Leadership &amp; Organizational Experience
-            </h2>
+            <TechHeading
+              as="h2"
+              id="experience-heading"
+              text="Leadership & Organizational Experience"
+              lines={['Leadership & Organizational', 'Experience']}
+              fontSize={44}
+              compactFontSize={36}
+              lineHeightRatio={1.32}
+              align="left"
+              className="section-title"
+            />
             <p className="section-lead">
               Campus leadership roles and seminar organization experience built through coordination, teamwork, and student community engagement.
             </p>

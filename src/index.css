@@ -215,6 +215,39 @@ button {
   margin-bottom: 0.9rem;
 }
 
+.tech-heading {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.tech-heading__stack {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 0;
+}
+
+.tech-heading__line {
+  display: block;
+  position: relative;
+  width: 100%;
+}
+
+.tech-heading__line--left {
+  width: 105.263%;
+  margin-inline-start: -5.263%;
+}
+
+.tech-heading__line--center {
+  width: 100%;
+  margin-inline: auto;
+}
+
+.tech-heading__line + .tech-heading__line {
+  margin-top: -0.22em;
+}
+
 .section-lead {
   font-size: clamp(1rem, 1.3vw, 1.1rem);
   color: var(--color-muted);

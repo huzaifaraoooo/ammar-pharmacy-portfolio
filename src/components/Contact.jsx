@@ -4,6 +4,7 @@ import { personalInfo } from '../data/portfolioData';
 import FadeContent from './reactbits/FadeContent';
 import AnimatedContent from './reactbits/AnimatedContent';
 import Magnet from './reactbits/Magnet';
+import TechHeading from './TechText/TechHeading';
 
 const INITIAL_VALUES = {
   name: '',
@@ -195,9 +196,15 @@ export default function Contact() {
               <span className="section-eyebrow__dot" aria-hidden="true" />
               GET IN TOUCH
             </div>
-            <h2 id="contact-heading" className="section-title">
-              Let&apos;s Connect
-            </h2>
+            <TechHeading
+              as="h2"
+              id="contact-heading"
+              text="Let's Connect"
+              fontSize={44}
+              compactFontSize={36}
+              align="left"
+              className="section-title"
+            />
             <p className="section-lead">
               Interested in professional opportunities, collaboration, and meaningful conversations about pharmacy and healthcare.
             </p>

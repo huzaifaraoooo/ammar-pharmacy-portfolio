@@ -18,6 +18,7 @@ import { pharmaceuticalKnowledge, professionalStrengths } from '../data/portfoli
 import FadeContent from './reactbits/FadeContent';
 import AnimatedContent from './reactbits/AnimatedContent';
 import SpotlightCard from './reactbits/SpotlightCard';
+import TechHeading from './TechText/TechHeading';
 
 const KNOWLEDGE_ICONS = {
   Activity,
@@ -49,9 +50,15 @@ export default function Skills() {
               <span className="section-eyebrow__dot" aria-hidden="true" />
               CORE COMPETENCIES
             </div>
-            <h2 id="skills-heading" className="section-title">
-              Core Pharmaceutical Knowledge
-            </h2>
+            <TechHeading
+              as="h2"
+              id="skills-heading"
+              text="Core Pharmaceutical Knowledge"
+              fontSize={44}
+              compactFontSize={36}
+              align="left"
+              className="section-title"
+            />
             <p className="section-lead">
               Academic foundations across pharmaceutical sciences, therapeutics, and safe medication practices developed throughout Pharm-D studies.
             </p>
