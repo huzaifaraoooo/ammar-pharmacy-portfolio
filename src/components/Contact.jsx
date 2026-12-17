@@ -14,7 +14,8 @@ const INITIAL_VALUES = {
 };
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${personalInfo.email}`;
+const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
+const WEB3FORMS_ACCESS_KEY = '6d54aceb-2583-4851-ae82-824f0d9234f1';
 
 function validateField(name, value) {
   const trimmed = value.trim();
@@ -41,7 +42,7 @@ export default function Contact() {
   const [values, setValues] = useState(INITIAL_VALUES);
   const [touched, setTouched] = useState({});
   const [errors, setErrors] = useState({});
-  const [status, setStatus] = useState('idle'); // 'idle' | 'submitting' | 'success' | 'activation' | 'error'
+  const [status, setStatus] = useState('idle'); // 'idle' | 'submitting' | 'success' | 'error'
   const [statusMessage, setStatusMessage] = useState('');
   const [fallbackDraft, setFallbackDraft] = useState(null);
   const [copied, setCopied] = useState(false);
@@ -111,28 +112,26 @@ export default function Contact() {
     setStatusMessage('');
 
     try {
-      const response = await fetch(FORMSUBMIT_ENDPOINT, {
+      const response = await fetch(WEB3FORMS_ENDPOINT, {
         method: 'POST',
-        referrerPolicy: 'origin',
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json'
         },
         body: JSON.stringify({
+          access_key: WEB3FORMS_ACCESS_KEY,
+          from_name: `${personalInfo.fullName} Portfolio`,
           name: values.name.trim(),
           email: values.email.trim(),
-          subject: values.subject.trim(),
-          message: values.message.trim(),
-          _subject: `Portfolio Message: ${values.subject.trim()}`,
-          _template: 'table',
-          _captcha: 'false'
+          replyto: values.email.trim(),
+          subject: `Portfolio Message: ${values.subject.trim()}`,
+          message: values.message.trim()
         })
       });
 
       const data = await response.json().catch(() => ({}));
       const rawMsg = typeof data?.message === 'string' ? data.message : '';
-      const isSuccess = response.ok && (data?.success === true || data?.success === 'true');
-      const needsActivation = /activat|confirm|verify/i.test(rawMsg);
+      const isSuccess = response.ok && data?.success === true;
 
       if (isSuccess) {
         setStatus('success');
@@ -142,14 +141,6 @@ export default function Contact() {
         setValues(INITIAL_VALUES);
         setTouched({});
         setErrors({});
-        return;
-      }
-
-      if (needsActivation) {
-        setStatus('activation');
-        setStatusMessage(
-          `One-time Gmail activation email sent to ${personalInfo.email}. Please open your Gmail inbox (or Spam folder) and click "Activate Form" once — after that, all messages will arrive directly in Gmail.`
-        );
         return;
       }
 
@@ -433,16 +424,6 @@ export default function Contact() {
                       <div className="form-feedback__title">
                         <CheckCircle2 size={18} aria-hidden="true" />
                         Message Sent Successfully
-                      </div>
-                      <p>{statusMessage}</p>
-                    </div>
-                  ) : null}
-
-                  {status === 'activation' ? (
-                    <div className="form-feedback">
-                      <div className="form-feedback__title">
-                        <Mail size={18} aria-hidden="true" />
-                        One-Time Gmail Activation Required
                       </div>
                       <p>{statusMessage}</p>
                     </div>
