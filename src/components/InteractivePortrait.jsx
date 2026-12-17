@@ -3,11 +3,11 @@ import normalPortrait from '../assets/portrait/ammar-normal.jpeg';
 import labcoatPortrait from '../assets/portrait/ammar-labcoat.png';
 
 function getResponsiveRadius() {
-  if (typeof window === 'undefined') return 130;
+  if (typeof window === 'undefined') return 135;
   const width = window.innerWidth;
-  if (width <= 640) return 75;
-  if (width < 1024) return 95;
-  return 130;
+  if (width <= 640) return 125;
+  if (width < 1024) return 135;
+  return 135;
 }
 
 export default function InteractivePortrait({
@@ -217,10 +217,6 @@ export default function InteractivePortrait({
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       onPointerCancel={handlePointerLeave}
-      onTouchStart={handleTouchStart}
-      onTouchMove={handleTouchMove}
-      onTouchEnd={handleTouchEnd}
-      onTouchCancel={handleTouchEnd}
     >
       <div className="interactive-portrait__layer interactive-portrait__layer--base">
         <img
@@ -247,6 +243,14 @@ export default function InteractivePortrait({
           fetchPriority="high"
         />
       </div>
+      <div
+        className="interactive-portrait__dress-zone"
+        aria-hidden="true"
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        onTouchCancel={handleTouchEnd}
+      />
     </div>
   );
 }
