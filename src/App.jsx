@@ -97,18 +97,18 @@ export default function App() {
           colors={['#FF6B1A', '#FF9233', '#E84A0C', '#FFB366']}
           rainbow={false}
           colorSpeed={0.85}
-          intensity={isMobileOrTablet ? 0.28 : 0.72}
-          size={isMobileOrTablet ? 0.55 : 0.85}
-          force={isMobileOrTablet ? 0.62 : 0.95}
+          intensity={isMobileOrTablet ? 0.5 : 0.72}
+          size={isMobileOrTablet ? 0.68 : 0.85}
+          force={isMobileOrTablet ? 0.78 : 0.95}
           swirl={2.8}
-          trail={isMobileOrTablet ? 0.55 : 0.9}
-          glow={isMobileOrTablet ? 0.1 : 0.42}
+          trail={isMobileOrTablet ? 0.72 : 0.9}
+          glow={isMobileOrTablet ? 0.24 : 0.42}
           quality={isMobileOrTablet ? 'low' : 'medium'}
           clickSplash={true}
           intro={true}
           theme="dark"
           zIndex={25}
-          style={isMobileOrTablet ? { opacity: 0.42 } : undefined}
+          style={isMobileOrTablet ? { opacity: 0.68 } : undefined}
         />
       ) : null}
 

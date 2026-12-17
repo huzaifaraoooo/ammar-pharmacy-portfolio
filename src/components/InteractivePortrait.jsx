@@ -5,11 +5,11 @@ import labcoatPortrait from '../assets/portrait/ammar-labcoat.png';
 const FEATHER_PX = 40;
 
 function getResponsiveRadius() {
-  if (typeof window === 'undefined') return 130;
+  if (typeof window === 'undefined') return 135;
   const width = window.innerWidth;
-  if (width <= 640) return 75;
-  if (width < 1024) return 100;
-  return 130;
+  if (width <= 640) return 130;
+  if (width < 1024) return 140;
+  return 135;
 }
 
 export default function InteractivePortrait({
