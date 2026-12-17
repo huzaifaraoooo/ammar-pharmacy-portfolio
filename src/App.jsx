@@ -35,16 +35,27 @@ const SECTION_MAP = [
 export default function App() {
   const [activeSection, setActiveSection] = useState('home');
   const [isFinePointer, setIsFinePointer] = useState(false);
+  const [isCompactWidth, setIsCompactWidth] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth <= 1024
+  );
   const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
     const mq = window.matchMedia?.('(hover: hover) and (pointer: fine)');
-    if (!mq) return undefined;
-    const sync = () => setIsFinePointer(mq.matches);
-    sync();
-    mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
+    const syncPointer = () => setIsFinePointer(Boolean(mq?.matches));
+    const syncWidth = () => setIsCompactWidth(window.innerWidth <= 1024);
+
+    syncPointer();
+    syncWidth();
+    mq?.addEventListener?.('change', syncPointer);
+    window.addEventListener('resize', syncWidth, { passive: true });
+    return () => {
+      mq?.removeEventListener?.('change', syncPointer);
+      window.removeEventListener('resize', syncWidth);
+    };
   }, []);
+
+  const isMobileOrTablet = !isFinePointer || isCompactWidth;
 
   useEffect(() => {
     const updateActive = () => {
@@ -86,17 +97,18 @@ export default function App() {
           colors={['#FF6B1A', '#FF9233', '#E84A0C', '#FFB366']}
           rainbow={false}
           colorSpeed={0.85}
-          intensity={0.72}
-          size={isFinePointer ? 0.85 : 0.78}
-          force={0.95}
+          intensity={isMobileOrTablet ? 0.28 : 0.72}
+          size={isMobileOrTablet ? 0.55 : 0.85}
+          force={isMobileOrTablet ? 0.62 : 0.95}
           swirl={2.8}
-          trail={0.9}
-          glow={0.42}
-          quality={isFinePointer ? 'medium' : 'low'}
+          trail={isMobileOrTablet ? 0.55 : 0.9}
+          glow={isMobileOrTablet ? 0.1 : 0.42}
+          quality={isMobileOrTablet ? 'low' : 'medium'}
           clickSplash={true}
           intro={true}
           theme="dark"
           zIndex={25}
+          style={isMobileOrTablet ? { opacity: 0.42 } : undefined}
         />
       ) : null}
 
