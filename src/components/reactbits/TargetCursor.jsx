@@ -286,9 +286,20 @@ const TargetCursor = ({
     };
 
     const isOverTechHeading = (x, y, element) => {
-      if (element instanceof Element && element.closest('.tech-heading, .tech-text')) return true;
-      const hit = document.elementFromPoint(x, y);
-      return Boolean(hit && hit.closest('.tech-heading, .tech-text'));
+      const el = element instanceof Element ? element : document.elementFromPoint(x, y);
+      if (!el) return false;
+      const heading = el.closest('.tech-heading');
+      if (heading) {
+        const items = heading.querySelectorAll('.tech-text');
+        for (const item of items) {
+          if (typeof item.__isPointOnTechText === 'function' && item.__isPointOnTechText(x, y)) {
+            return true;
+          }
+        }
+        return false;
+      }
+      const single = el.closest('.tech-text');
+      return Boolean(single && typeof single.__isPointOnTechText === 'function' && single.__isPointOnTechText(x, y));
     };
 
     const onPointerMove = event => {

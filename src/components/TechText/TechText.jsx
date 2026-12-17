@@ -894,6 +894,24 @@ const TechText = ({
       wake();
     };
 
+    const isOnWord = (x, y) => {
+      if (!word) return false;
+      const padX = 6;
+      const padY = 4;
+      return (
+        x >= word.left - padX &&
+        x <= word.right + padX &&
+        y >= word.top - padY &&
+        y <= word.bottom + padY
+      );
+    };
+
+    container.__isPointOnTechText = (clientX, clientY) => {
+      if (!word) return false;
+      const rect = container.getBoundingClientRect();
+      return isOnWord(clientX - rect.left, clientY - rect.top);
+    };
+
     const locate = e => {
       const rect = container.getBoundingClientRect();
       pointer.x = e.clientX - rect.left;
@@ -901,7 +919,7 @@ const TechText = ({
     };
     const onMove = e => {
       locate(e);
-      pointer.inside = true;
+      pointer.inside = dragging >= 0 || isOnWord(pointer.x, pointer.y);
       wake();
     };
     const onLeave = () => {
@@ -911,7 +929,11 @@ const TechText = ({
     };
     const onDown = e => {
       locate(e);
-      pointer.inside = true;
+      pointer.inside = dragging >= 0 || isOnWord(pointer.x, pointer.y);
+      if (!pointer.inside) {
+        wake();
+        return;
+      }
       const s = settingsRef.current;
       const primary = e.pointerType !== 'mouse' || e.button === 0;
       const index = introducing || !primary ? -1 : glyphAt(pointer.x, pointer.y);
@@ -977,6 +999,7 @@ const TechText = ({
 
     return () => {
       alive = false;
+      delete container.__isPointOnTechText;
       cancelAnimationFrame(raf);
       wakeRef.current = () => {};
       resizeObserver.disconnect();

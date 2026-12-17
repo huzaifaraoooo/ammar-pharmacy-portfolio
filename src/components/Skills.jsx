@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import {
   Activity,
   Atom,
@@ -18,6 +19,7 @@ import { pharmaceuticalKnowledge, professionalStrengths } from '../data/portfoli
 import FadeContent from './reactbits/FadeContent';
 import AnimatedContent from './reactbits/AnimatedContent';
 import SpotlightCard from './reactbits/SpotlightCard';
+import CrystalizedBall from './reactbits/CrystalizedBall';
 import TechHeading from './TechText/TechHeading';
 
 const KNOWLEDGE_ICONS = {
@@ -41,27 +43,66 @@ const STRENGTH_ICONS = {
 };
 
 export default function Skills() {
+  const [isCompact, setIsCompact] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth <= 768
+  );
+
+  useEffect(() => {
+    const onResize = () => setIsCompact(window.innerWidth <= 768);
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
   return (
     <section id="skills" className="section" aria-labelledby="skills-heading">
       <div className="container">
         <FadeContent duration={0.7}>
-          <div className="section-header">
-            <div className="section-eyebrow">
-              <span className="section-eyebrow__dot" aria-hidden="true" />
-              CORE COMPETENCIES
+          <div className="skills-header">
+            <div className="section-header skills-header__copy">
+              <div className="section-eyebrow">
+                <span className="section-eyebrow__dot" aria-hidden="true" />
+                CORE COMPETENCIES
+              </div>
+              <TechHeading
+                as="h2"
+                id="skills-heading"
+                text="Core Pharmaceutical Knowledge"
+                fontSize={44}
+                compactFontSize={36}
+                align="left"
+                className="section-title"
+              />
+              <p className="section-lead">
+                Academic foundations across pharmaceutical sciences, therapeutics, and safe medication practices developed throughout Pharm-D studies.
+              </p>
             </div>
-            <TechHeading
-              as="h2"
-              id="skills-heading"
-              text="Core Pharmaceutical Knowledge"
-              fontSize={44}
-              compactFontSize={36}
-              align="left"
-              className="section-title"
-            />
-            <p className="section-lead">
-              Academic foundations across pharmaceutical sciences, therapeutics, and safe medication practices developed throughout Pharm-D studies.
-            </p>
+
+            <div className="skills-header__orb" aria-hidden="true">
+              <CrystalizedBall
+                preset="ember"
+                color="#FF7A1A"
+                theme="dark"
+                size={0.76}
+                strands={6}
+                crackle={0.9}
+                flares={0.85}
+                glow={1.08}
+                sparks={0.78}
+                particleCount={isCompact ? 6500 : 14000}
+                fill={0.48}
+                motion="rise"
+                particleShape="square"
+                depth={0.68}
+                sway={0.45}
+                twinkle={0.68}
+                haze={0.88}
+                speed={1}
+                dustSpeed={1.25}
+                interactive={true}
+                hoverStrength={0.85}
+                intro={true}
+              />
+            </div>
           </div>
         </FadeContent>
 

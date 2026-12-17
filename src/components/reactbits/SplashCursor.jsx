@@ -936,8 +936,22 @@ function SplashCursor({
 
     let pausedOnHeading = false;
 
-    const isOverTechHeading = target =>
-      target instanceof Element && Boolean(target.closest('.tech-heading, .tech-text'));
+    const isOverTechHeading = (clientX, clientY, target) => {
+      const el = target instanceof Element ? target : document.elementFromPoint(clientX, clientY);
+      if (!el) return false;
+      const heading = el.closest('.tech-heading');
+      if (heading) {
+        const items = heading.querySelectorAll('.tech-text');
+        for (const item of items) {
+          if (typeof item.__isPointOnTechText === 'function' && item.__isPointOnTechText(clientX, clientY)) {
+            return true;
+          }
+        }
+        return false;
+      }
+      const single = el.closest('.tech-text');
+      return Boolean(single && typeof single.__isPointOnTechText === 'function' && single.__isPointOnTechText(clientX, clientY));
+    };
 
     const setHeadingPause = paused => {
       if (paused === pausedOnHeading) return;
@@ -956,7 +970,7 @@ function SplashCursor({
 
     const onPointerMove = event => {
       if (event.pointerType === 'touch') return;
-      if (isOverTechHeading(event.target)) {
+      if (isOverTechHeading(event.clientX, event.clientY, event.target)) {
         setHeadingPause(true);
         return;
       }
@@ -965,14 +979,15 @@ function SplashCursor({
     };
     const onPointerDown = event => {
       if (event.pointerType === 'touch') return;
-      if (isOverTechHeading(event.target)) {
+      if (isOverTechHeading(event.clientX, event.clientY, event.target)) {
         setHeadingPause(true);
         return;
       }
       press(event.clientX, event.clientY);
     };
     const onTouchStart = event => {
-      if (isOverTechHeading(event.target)) {
+      const firstTouch = event.changedTouches[0];
+      if (firstTouch && isOverTechHeading(firstTouch.clientX, firstTouch.clientY, event.target)) {
         setHeadingPause(true);
         return;
       }
@@ -984,7 +999,10 @@ function SplashCursor({
       });
     };
     const onTouchMove = event => {
-      if (pausedOnHeading || isOverTechHeading(event.target)) return;
+      const firstTouch = event.changedTouches[0];
+      if (pausedOnHeading || (firstTouch && isOverTechHeading(firstTouch.clientX, firstTouch.clientY, event.target))) {
+        return;
+      }
       Array.from(event.changedTouches).forEach(touch => track(`t${touch.identifier}`, touch.clientX, touch.clientY));
     };
     const onTouchEnd = event => {
