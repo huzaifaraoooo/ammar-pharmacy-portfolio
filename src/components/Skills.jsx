@@ -43,14 +43,22 @@ const STRENGTH_ICONS = {
 };
 
 export default function Skills() {
-  const [isCompact, setIsCompact] = useState(
-    () => typeof window !== 'undefined' && window.innerWidth <= 768
+  const [isMobileOrTablet, setIsMobileOrTablet] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      (window.innerWidth <= 1024 || !window.matchMedia?.('(hover: hover) and (pointer: fine)')?.matches)
   );
 
   useEffect(() => {
-    const onResize = () => setIsCompact(window.innerWidth <= 768);
-    window.addEventListener('resize', onResize, { passive: true });
-    return () => window.removeEventListener('resize', onResize);
+    const mq = window.matchMedia?.('(hover: hover) and (pointer: fine)');
+    const sync = () => setIsMobileOrTablet(window.innerWidth <= 1024 || !mq?.matches);
+    sync();
+    window.addEventListener('resize', sync, { passive: true });
+    mq?.addEventListener?.('change', sync);
+    return () => {
+      window.removeEventListener('resize', sync);
+      mq?.removeEventListener?.('change', sync);
+    };
   }, []);
 
   return (
@@ -83,12 +91,13 @@ export default function Skills() {
                 color="#FF7A1A"
                 theme="dark"
                 size={0.76}
-                strands={6}
+                strands={isMobileOrTablet ? 4 : 6}
                 crackle={0.9}
                 flares={0.85}
                 glow={1.08}
                 sparks={0.78}
-                particleCount={isCompact ? 6500 : 14000}
+                particleCount={isMobileOrTablet ? 4500 : 14000}
+                maxDpr={isMobileOrTablet ? 1.25 : 2}
                 fill={0.48}
                 motion="rise"
                 particleShape="square"
@@ -99,7 +108,7 @@ export default function Skills() {
                 speed={1}
                 dustSpeed={1.25}
                 interactive={true}
-                hoverStrength={0.85}
+                hoverStrength={isMobileOrTablet ? 1 : 0.85}
                 intro={true}
               />
             </div>

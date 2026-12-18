@@ -101,11 +101,12 @@ export default function App() {
           size={isMobileOrTablet ? 0.68 : 0.85}
           force={isMobileOrTablet ? 0.78 : 0.95}
           swirl={2.8}
-          trail={isMobileOrTablet ? 0.72 : 0.9}
-          glow={isMobileOrTablet ? 0.24 : 0.42}
-          quality={isMobileOrTablet ? 'low' : 'medium'}
+          trail={isMobileOrTablet ? 0.68 : 0.9}
+          shading={isMobileOrTablet ? 0 : 1}
+          glow={isMobileOrTablet ? 0.22 : 0.42}
+          quality={isMobileOrTablet ? 'mobile' : 'medium'}
           clickSplash={true}
-          intro={true}
+          intro={!isMobileOrTablet}
           theme="dark"
           zIndex={25}
           style={isMobileOrTablet ? { opacity: 0.68 } : undefined}

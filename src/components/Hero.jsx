@@ -33,8 +33,25 @@ const staggerItem = delay => ({
 
 export default function Hero() {
   const [cvOpen, setCvOpen] = useState(false);
+  const [isMobileOrTablet, setIsMobileOrTablet] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      (window.innerWidth <= 1024 || !window.matchMedia?.('(hover: hover) and (pointer: fine)')?.matches)
+  );
   const cvDialogRef = useRef(null);
   const cvTitleId = useId();
+
+  useEffect(() => {
+    const mq = window.matchMedia?.('(hover: hover) and (pointer: fine)');
+    const sync = () => setIsMobileOrTablet(window.innerWidth <= 1024 || !mq?.matches);
+    sync();
+    window.addEventListener('resize', sync, { passive: true });
+    mq?.addEventListener?.('change', sync);
+    return () => {
+      window.removeEventListener('resize', sync);
+      mq?.removeEventListener?.('change', sync);
+    };
+  }, []);
 
   useEffect(() => {
     const dialog = cvDialogRef.current;
@@ -115,10 +132,11 @@ export default function Hero() {
           scale={1.05}
           glow={0.55}
           brightness={0.72}
-          layers={2}
+          layers={isMobileOrTablet ? 1 : 2}
           speed={0.85}
           opacity={0.62}
-          mouseInteraction={true}
+          dpr={isMobileOrTablet ? 0.75 : undefined}
+          mouseInteraction={!isMobileOrTablet}
           intro={false}
           className="hero__aurora"
         />

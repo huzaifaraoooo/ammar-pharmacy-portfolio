@@ -4,9 +4,10 @@ import { useEffect, useRef, useState } from 'react';
 import './SplashCursor.css';
 
 const QUALITY = {
-  low: { sim: 64, dye: 512, iterations: 10 },
-  medium: { sim: 96, dye: 1024, iterations: 16 },
-  high: { sim: 128, dye: 1440, iterations: 20 }
+  mobile: { sim: 40, dye: 256, iterations: 6, bloom: 128, maxDpr: 1 },
+  low: { sim: 64, dye: 512, iterations: 10, bloom: 192, maxDpr: 1.5 },
+  medium: { sim: 96, dye: 1024, iterations: 16, bloom: 256, maxDpr: 2 },
+  high: { sim: 128, dye: 1440, iterations: 20, bloom: 256, maxDpr: 2 }
 };
 const BLOOM_RESOLUTION = 256;
 const BLOOM_ITERATIONS = 4;
@@ -535,7 +536,8 @@ function SplashCursor({
     };
 
     const fit = () => {
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      const q = QUALITY[settingsRef.current.quality] || QUALITY.high;
+      const ratio = Math.min(window.devicePixelRatio || 1, q.maxDpr ?? 2);
       const width = Math.max(1, Math.floor(canvas.clientWidth * ratio));
       const height = Math.max(1, Math.floor(canvas.clientHeight * ratio));
       if (canvas.width === width && canvas.height === height) return;
@@ -568,9 +570,11 @@ function SplashCursor({
 
     const ensureBloom = () => {
       if (bloom) return bloom;
-      const size = resolution(BLOOM_RESOLUTION);
+      const q = QUALITY[settingsRef.current.quality] || QUALITY.high;
+      const size = resolution(q.bloom ?? BLOOM_RESOLUTION);
       const created = createTarget(size.width, size.height, rgba, gl.LINEAR);
-      for (let i = 0; i < BLOOM_ITERATIONS; i++) {
+      const passes = settingsRef.current.quality === 'mobile' ? 2 : BLOOM_ITERATIONS;
+      for (let i = 0; i < passes; i++) {
         const width = size.width >> (i + 1);
         const height = size.height >> (i + 1);
         if (width < 2 || height < 2) break;
@@ -592,7 +596,8 @@ function SplashCursor({
         reshape(divergence, next.sim.width, next.sim.height, r);
         reshape(curl, next.sim.width, next.sim.height, r);
       }
-      const glowSize = resolution(BLOOM_RESOLUTION);
+      const q = QUALITY[settingsRef.current.quality] || QUALITY.high;
+      const glowSize = resolution(q.bloom ?? BLOOM_RESOLUTION);
       if (bloom && (bloom.width !== glowSize.width || bloom.height !== glowSize.height)) dropBloom();
     };
 
@@ -935,10 +940,12 @@ function SplashCursor({
     };
 
     let pausedOnHeading = false;
+    let lastTouchTrack = 0;
 
-    const isOverTechHeading = (clientX, clientY, target) => {
+    const isOverExcludedSurface = (clientX, clientY, target) => {
       const el = target instanceof Element ? target : document.elementFromPoint(clientX, clientY);
       if (!el) return false;
+      if (el.closest('.crystalized-ball, .interactive-portrait')) return true;
       const heading = el.closest('.tech-heading');
       if (heading) {
         const items = heading.querySelectorAll('.tech-text');
@@ -970,7 +977,7 @@ function SplashCursor({
 
     const onPointerMove = event => {
       if (event.pointerType === 'touch') return;
-      if (isOverTechHeading(event.clientX, event.clientY, event.target)) {
+      if (isOverExcludedSurface(event.clientX, event.clientY, event.target)) {
         setHeadingPause(true);
         return;
       }
@@ -979,7 +986,7 @@ function SplashCursor({
     };
     const onPointerDown = event => {
       if (event.pointerType === 'touch') return;
-      if (isOverTechHeading(event.clientX, event.clientY, event.target)) {
+      if (isOverExcludedSurface(event.clientX, event.clientY, event.target)) {
         setHeadingPause(true);
         return;
       }
@@ -987,7 +994,7 @@ function SplashCursor({
     };
     const onTouchStart = event => {
       const firstTouch = event.changedTouches[0];
-      if (firstTouch && isOverTechHeading(firstTouch.clientX, firstTouch.clientY, event.target)) {
+      if (firstTouch && isOverExcludedSurface(firstTouch.clientX, firstTouch.clientY, event.target)) {
         setHeadingPause(true);
         return;
       }
@@ -1000,9 +1007,12 @@ function SplashCursor({
     };
     const onTouchMove = event => {
       const firstTouch = event.changedTouches[0];
-      if (pausedOnHeading || (firstTouch && isOverTechHeading(firstTouch.clientX, firstTouch.clientY, event.target))) {
+      if (pausedOnHeading || (firstTouch && isOverExcludedSurface(firstTouch.clientX, firstTouch.clientY, event.target))) {
         return;
       }
+      const now = performance.now();
+      if (now - lastTouchTrack < 32) return;
+      lastTouchTrack = now;
       Array.from(event.changedTouches).forEach(touch => track(`t${touch.identifier}`, touch.clientX, touch.clientY));
     };
     const onTouchEnd = event => {

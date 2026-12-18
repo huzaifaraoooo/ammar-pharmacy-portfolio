@@ -825,6 +825,7 @@ const CrystalizedBall = ({
   dustSpeed,
   interactive = true,
   hoverStrength = 0.7,
+  maxDpr = 2,
   intro = true,
   paused = false,
   className = '',
@@ -864,6 +865,7 @@ const CrystalizedBall = ({
       speed,
       interactive,
       hoverStrength,
+      maxDpr,
       intro,
       paused
     };
@@ -1146,9 +1148,10 @@ const CrystalizedBall = ({
 
     let resizePending = false;
     const applyResize = () => {
+      const capDpr = clamp(settingsRef.current?.maxDpr || 2, 0.75, 2);
       width = Math.max(1, container.clientWidth);
       height = Math.max(1, container.clientHeight);
-      renderer.dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(PIXEL_BUDGET / (width * height)));
+      renderer.dpr = Math.min(window.devicePixelRatio || 1, capDpr, Math.sqrt(PIXEL_BUDGET / (width * height)));
       renderer.setSize(width, height);
       sceneTarget.setSize(gl.canvas.width, gl.canvas.height);
     };
@@ -1275,7 +1278,8 @@ const CrystalizedBall = ({
       fieldUniforms.uLine.value = Math.max(0.6, radius * 0.0035);
       fieldUniforms.uTime.value = rimTime;
       fieldUniforms.uFrame.value = Math.floor(rimTime * 24) % 100000;
-      fieldUniforms.uBins.value = clamp(Math.round((Math.PI * 2 * radius) / 2.6), 240, 900);
+      const binDiv = s.maxDpr && s.maxDpr <= 1.35 ? 4.2 : 2.6;
+      fieldUniforms.uBins.value = clamp(Math.round((Math.PI * 2 * radius) / binDiv), 180, 900);
       fieldUniforms.uStrands.value = Math.round(clamp(s.strands, 1, MAX_STRANDS));
       fieldUniforms.uCrackle.value = clamp(s.crackle, 0, 1) + surge * 0.5 + charge;
       fieldUniforms.uFlares.value = clamp(s.flares, 0, 1);
@@ -1313,7 +1317,7 @@ const CrystalizedBall = ({
       dustUniforms.uViewport.value = [width, height];
       dustUniforms.uDepth.value = clamp(s.depth, 0, 1);
       dustUniforms.uTwinkle.value = clamp(s.twinkle, 0, 1);
-      dustUniforms.uPointScale.value = Math.max(1, radius / 491);
+      dustUniforms.uPointScale.value = Math.max(s.maxDpr && s.maxDpr <= 1.35 ? 1.25 : 1, radius / 491);
       dustUniforms.uReveal.value = smooth(0.18, 1, introClock);
       dustUniforms.uTones.value = palette.tones.flat();
       dustUniforms.uRimTone.value = palette.rim;
@@ -1373,23 +1377,17 @@ const CrystalizedBall = ({
       return { x, y, inside: x >= 0 && y >= 0 && x <= rect.width && y <= rect.height };
     };
 
-    const onPointerMove = e => {
-      const spot = locate(e);
-      if (spot.inside && !pointer.inside) pointer.fresh = true;
-      pointer.x = spot.x;
-      pointer.y = spot.y;
-      pointer.inside = spot.inside;
-      if (spot.inside) start();
+    const isInsideCircle = spot => {
+      const s = settingsRef.current;
+      const radius = Math.max(8, (clamp(s?.size ?? 0.7, 0.1, 1.5) * Math.min(width, height)) / 2);
+      const dx = spot.x - width / 2;
+      const dy = height / 2 - spot.y;
+      return Math.hypot(dx, dy) <= radius * 1.12;
     };
 
-    const onPointerDown = e => {
+    const triggerKick = spot => {
       const s = settingsRef.current;
-      const spot = locate(e);
-      if (!s || !s.interactive || reducedMotion || !spot.inside) return;
-      if (!pointer.inside) pointer.fresh = true;
-      pointer.x = spot.x;
-      pointer.y = spot.y;
-      pointer.inside = true;
+      if (!s) return;
       const radius = Math.max(8, (clamp(s.size, 0.1, 1.5) * Math.min(width, height)) / 2);
       const kx = (spot.x - width / 2) / radius;
       const ky = (height / 2 - spot.y) / radius;
@@ -1401,20 +1399,86 @@ const CrystalizedBall = ({
       const angle = Math.atan2(ky, kx);
       spawnArc(angle + (random() - 0.5) * 0.5, 1.3);
       spawnArc(angle + Math.PI + (random() - 0.5) * 1.2, 1.1);
+    };
+
+    const onPointerMove = e => {
+      if (e.pointerType === 'touch') return;
+      const spot = locate(e);
+      if (spot.inside && !pointer.inside) pointer.fresh = true;
+      pointer.x = spot.x;
+      pointer.y = spot.y;
+      pointer.inside = spot.inside;
+      if (spot.inside) start();
+    };
+
+    const onPointerDown = e => {
+      if (e.pointerType === 'touch') return;
+      const s = settingsRef.current;
+      const spot = locate(e);
+      if (!s || !s.interactive || reducedMotion || !spot.inside) return;
+      if (!pointer.inside) pointer.fresh = true;
+      pointer.x = spot.x;
+      pointer.y = spot.y;
+      pointer.inside = true;
+      triggerKick(spot);
       start();
     };
 
+    let activeTouchId = null;
+
+    const findActiveTouch = touches => {
+      for (let i = 0; i < touches.length; i++) {
+        if (touches[i].identifier === activeTouchId) return touches[i];
+      }
+      return null;
+    };
+
+    const onTouchStart = e => {
+      const s = settingsRef.current;
+      if (!s || !s.interactive || reducedMotion) return;
+      const touch = e.changedTouches[0];
+      if (!touch) return;
+      const spot = locate(touch);
+      if (!isInsideCircle(spot)) return;
+      if (e.cancelable) e.preventDefault();
+      activeTouchId = touch.identifier;
+      pointer.fresh = true;
+      pointer.x = spot.x;
+      pointer.y = spot.y;
+      pointer.inside = true;
+      triggerKick(spot);
+      start();
+    };
+
+    const onTouchMove = e => {
+      if (activeTouchId === null) return;
+      const touch = findActiveTouch(e.touches);
+      if (!touch) return;
+      if (e.cancelable) e.preventDefault();
+      const spot = locate(touch);
+      pointer.x = spot.x;
+      pointer.y = spot.y;
+      pointer.inside = true;
+      start();
+    };
+
+    const onTouchEnd = e => {
+      if (activeTouchId === null) return;
+      if (findActiveTouch(e.changedTouches)) {
+        activeTouchId = null;
+        pointer.inside = false;
+        start();
+      }
+    };
+
     const onPointerLeave = () => {
+      if (activeTouchId !== null) return;
       pointer.inside = false;
       start();
     };
 
     const onPointerOut = e => {
       if (!e.relatedTarget) onPointerLeave();
-    };
-
-    const onPointerUp = e => {
-      if (e.pointerType === 'touch') onPointerLeave();
     };
 
     const onVisibility = () => {
@@ -1424,15 +1488,23 @@ const CrystalizedBall = ({
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerdown', onPointerDown, { passive: true });
     window.addEventListener('pointerout', onPointerOut, { passive: true });
-    window.addEventListener('pointerup', onPointerUp, { passive: true });
     window.addEventListener('blur', onPointerLeave);
+    container.addEventListener('touchstart', onTouchStart, { passive: false });
+    container.addEventListener('touchmove', onTouchMove, { passive: false });
+    container.addEventListener('touchend', onTouchEnd, { passive: true });
+    container.addEventListener('touchcancel', onTouchEnd, { passive: true });
     document.addEventListener('visibilitychange', onVisibility);
 
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(container);
     const intersectionObserver = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
-      start();
+      if (!visible && raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      } else if (visible) {
+        start();
+      }
     });
     intersectionObserver.observe(container);
 
@@ -1448,8 +1520,11 @@ const CrystalizedBall = ({
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointerout', onPointerOut);
-      window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('blur', onPointerLeave);
+      container.removeEventListener('touchstart', onTouchStart);
+      container.removeEventListener('touchmove', onTouchMove);
+      container.removeEventListener('touchend', onTouchEnd);
+      container.removeEventListener('touchcancel', onTouchEnd);
       document.removeEventListener('visibilitychange', onVisibility);
       wakeRef.current = null;
       disposeDust();
