@@ -7,6 +7,7 @@ import ammarAvatar from '../assets/portrait/ammar-normal.jpeg';
 export default function Navbar({ activeSection }) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const desktopNavItems = navItems.filter(item => item.id !== 'contact');
 
   useEffect(() => {
     const onScroll = () => {
@@ -69,7 +70,7 @@ export default function Navbar({ activeSection }) {
 
           <nav aria-label="Primary navigation">
             <ul className="navbar__links">
-              {navItems.map(item => {
+              {desktopNavItems.map(item => {
                 const isActive = activeSection === item.id;
                 return (
                   <li key={item.id}>

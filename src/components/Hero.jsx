@@ -1,12 +1,26 @@
+import { useEffect, useId, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowDown, ArrowRight, GraduationCap, Mail, Pill, ShieldCheck } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowRight,
+  Download,
+  ExternalLink,
+  FileText,
+  GraduationCap,
+  Pill,
+  ShieldCheck,
+  X
+} from 'lucide-react';
 import { personalInfo } from '../data/portfolioData';
+import cvPdfUrl from '../assets/CV/Hafiz Ammar Akbar - Pharmacy CV.pdf';
 import ShinyText from './reactbits/ShinyText';
 import Magnet from './reactbits/Magnet';
 import Aurora from './reactbits/Aurora';
 import InteractivePortrait from './InteractivePortrait';
 import TechHeading from './TechText/TechHeading';
 import { MoleculeIllustration } from './MedicalIllustrations';
+
+const CV_DOWNLOAD_NAME = 'Hafiz Ammar Akbar - Pharmacy CV.pdf';
 
 const staggerItem = delay => ({
   initial: { opacity: 0, y: 18 },
@@ -18,6 +32,72 @@ const staggerItem = delay => ({
 });
 
 export default function Hero() {
+  const [cvOpen, setCvOpen] = useState(false);
+  const cvDialogRef = useRef(null);
+  const cvTitleId = useId();
+
+  useEffect(() => {
+    const dialog = cvDialogRef.current;
+    if (!dialog) return undefined;
+
+    if (cvOpen && !dialog.open) {
+      dialog.showModal();
+    } else if (!cvOpen && dialog.open) {
+      dialog.close();
+    }
+
+    return undefined;
+  }, [cvOpen]);
+
+  useEffect(() => {
+    const dialog = cvDialogRef.current;
+    if (!dialog) return undefined;
+
+    const handleClose = () => {
+      dialog.returnValue = '';
+      setCvOpen(false);
+    };
+    dialog.addEventListener('close', handleClose);
+
+    let cleanupFallback = null;
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      const outside = event => {
+        const rect = dialog.getBoundingClientRect();
+        return (
+          event.clientX < rect.left ||
+          event.clientX > rect.right ||
+          event.clientY < rect.top ||
+          event.clientY > rect.bottom
+        );
+      };
+      let pressedOutside = false;
+      const onPointerDown = event => {
+        pressedOutside = outside(event);
+      };
+      const onPointerUp = event => {
+        if (pressedOutside && outside(event)) dialog.close();
+        pressedOutside = false;
+      };
+      dialog.addEventListener('pointerdown', onPointerDown);
+      dialog.addEventListener('pointerup', onPointerUp);
+      cleanupFallback = () => {
+        dialog.removeEventListener('pointerdown', onPointerDown);
+        dialog.removeEventListener('pointerup', onPointerUp);
+      };
+    }
+
+    return () => {
+      dialog.removeEventListener('close', handleClose);
+      cleanupFallback?.();
+    };
+  }, []);
+
+  const closeCvModal = () => {
+    const dialog = cvDialogRef.current;
+    if (dialog?.open) dialog.close();
+    else setCvOpen(false);
+  };
+
   const scrollTo = id => event => {
     event.preventDefault();
     const el = document.getElementById(id);
@@ -96,10 +176,15 @@ export default function Hero() {
               </a>
             </Magnet>
             <Magnet padding={36} magnetStrength={5} maxOffset={6}>
-              <a href="#contact" className="btn btn--secondary" onClick={scrollTo('contact')}>
-                <Mail size={16} aria-hidden="true" />
-                Get In Touch
-              </a>
+              <button
+                type="button"
+                className="btn btn--secondary"
+                onClick={() => setCvOpen(true)}
+                aria-label="View or download Hafiz Ammar Akbar's CV"
+              >
+                <FileText size={16} aria-hidden="true" />
+                View CV
+              </button>
             </Magnet>
           </motion.div>
         </div>
@@ -175,6 +260,88 @@ export default function Hero() {
         <span>Scroll</span>
         <ArrowDown size={13} aria-hidden="true" />
       </a>
+
+      <dialog
+        ref={cvDialogRef}
+        className="cert-dialog cv-dialog"
+        closedby="any"
+        aria-labelledby={cvTitleId}
+      >
+        {cvOpen ? (
+          <>
+            <div className="cert-dialog__header">
+              <div>
+                <h1 id={cvTitleId} className="cert-dialog__title">
+                  {personalInfo.fullName} — CV
+                </h1>
+                <div className="cert-dialog__sub">Pharm-D Graduate · Pharmacy Curriculum Vitae (PDF)</div>
+              </div>
+
+              <div className="cv-dialog__header-actions">
+                <a
+                  href={cvPdfUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn--ghost cv-dialog__action-btn"
+                >
+                  <ExternalLink size={15} aria-hidden="true" />
+                  Open PDF
+                </a>
+                <a
+                  href={cvPdfUrl}
+                  download={CV_DOWNLOAD_NAME}
+                  className="btn btn--primary cv-dialog__action-btn"
+                >
+                  <Download size={15} aria-hidden="true" />
+                  Download CV
+                </a>
+                <button
+                  type="button"
+                  className="cert-dialog__close"
+                  onClick={closeCvModal}
+                  aria-label="Close CV preview"
+                  autoFocus
+                >
+                  <X size={20} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+
+            <div className="cv-dialog__body">
+              <iframe
+                src={`${cvPdfUrl}#navpanes=0&view=FitH`}
+                title={`${personalInfo.fullName} Pharmacy CV`}
+                className="cv-dialog__frame"
+              />
+            </div>
+
+            <div className="cv-dialog__footer">
+              <span className="cv-dialog__file-note">
+                If the inline PDF preview does not display on mobile, open or download the PDF directly.
+              </span>
+              <div className="cv-dialog__footer-actions">
+                <a
+                  href={cvPdfUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn--ghost cv-dialog__action-btn"
+                >
+                  <ExternalLink size={15} aria-hidden="true" />
+                  Open Full View
+                </a>
+                <a
+                  href={cvPdfUrl}
+                  download={CV_DOWNLOAD_NAME}
+                  className="btn btn--primary cv-dialog__action-btn"
+                >
+                  <Download size={15} aria-hidden="true" />
+                  Download CV
+                </a>
+              </div>
+            </div>
+          </>
+        ) : null}
+      </dialog>
     </section>
   );
 }
